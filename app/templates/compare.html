@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Channels — InSights{% endblock %}
+
+{% block content %}
+<div class="container max-w-container" style="padding-bottom: 80px;">
+    
+    <div class="mb-8 mt-8">
+        <h1 class="section-title">Compare Channels</h1>
+        <p class="section-subtitle">Side-by-side analysis of two YouTube channels</p>
+    </div>
+    
+    <!-- Channel Selector -->
+    <div class="card card-body mb-8">
+        <form action="/compare" method="GET" class="compare-selector">
+            <div class="compare-selector-fields">
+                <div class="form-group flex-1">
+                    <label class="form-label">Channel A</label>
+                    <select name="a" class="input input-sm" id="compareSelectA">
+                        <option value="">Select a channel...</option>
+                        {% for ch in all_channels %}
+                        <option value="{{ ch.channel_handle }}" {% if handle_a == ch.channel_handle %}selected{% endif %}>{{ ch.channel_title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="compare-vs">
+                    <span class="compare-vs-text">VS</span>
+                </div>
+                <div class="form-group flex-1">
+                    <label class="form-label">Channel B</label>
+                    <select name="b" class="input input-sm" id="compareSelectB">
+                        <option value="">Select a channel...</option>
+                        {% for ch in all_channels %}
+                        <option value="{{ ch.channel_handle }}" {% if handle_b == ch.channel_handle %}selected{% endif %}>{{ ch.channel_title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm mt-4">Compare</button>
+        </form>
+    </div>
+
+    {% if channel_a and channel_b %}
+    <!-- Comparison Results -->
+    <div class="compare-results animate-in">
+        
+        <!-- Header Cards -->
+        <div class="compare-header mb-8">
+            <div class="compare-channel-card">
+                <img src="{{ channel_a.channel.thumbnail_url }}" alt="" class="compare-avatar">
+                <div>
+                    <h3 class="text-lg font-medium text-n-100">{{ channel_a.channel.channel_title }}</h3>
+                    <p class="text-xs text-n-500">{{ "{:,}".format(channel_a.subscriber_count) }} subscribers</p>
+                </div>
+            </div>
+            <div class="compare-vs-badge">VS</div>
+            <div class="compare-channel-card">
+                <img src="{{ channel_b.channel.thumbnail_url }}" alt="" class="compare-avatar">
+                <div>
+                    <h3 class="text-lg font-medium text-n-100">{{ channel_b.channel.channel_title }}</h3>
+                    <p class="text-xs text-n-500">{{ "{:,}".format(channel_b.subscriber_count) }} subscribers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Comparison -->
+        <div class="compare-metrics mb-8">
+            <div class="compare-metric-row">
+                <div class="compare-metric-value compare-metric-left {% if channel_a.avg_sentiment > channel_b.avg_sentiment %}compare-winner{% endif %}">
+                    {{ channel_a.avg_sentiment }}
+                </div>
+                <div class="compare-metric-label">Avg Sentiment</div>
+                <div class="compare-metric-value compare-metric-right {% if channel_b.avg_sentiment > channel_a.avg_sentiment %}compare-winner{% endif %}">
+                    {{ channel_b.avg_sentiment }}
+                </div>
+            </div>
+            <div class="compare-metric-row">
+                <div class="compare-metric-value compare-metric-left {% if channel_a.total_videos > channel_b.total_videos %}compare-winner{% endif %}">
+                    {{ channel_a.total_videos }}
+                </div>
+                <div class="compare-metric-label">Videos Analyzed</div>
+                <div class="compare-metric-value compare-metric-right {% if channel_b.total_videos > channel_a.total_videos %}compare-winner{% endif %}">
+                    {{ channel_b.total_videos }}
+                </div>
+            </div>
+            <div class="compare-metric-row">
+                <div class="compare-metric-value compare-metric-left {% if channel_a.total_comments > channel_b.total_comments %}compare-winner{% endif %}">
+                    {{ "{:,}".format(channel_a.total_comments) }}
+                </div>
+                <div class="compare-metric-label">Total Comments</div>
+                <div class="compare-metric-value compare-metric-right {% if channel_b.total_comments > channel_a.total_comments %}compare-winner{% endif %}">
+                    {{ "{:,}".format(channel_b.total_comments) }}
+                </div>
+            </div>
+            <div class="compare-metric-row">
+                <div class="compare-metric-value compare-metric-left {% if channel_a.subscriber_count > channel_b.subscriber_count %}compare-winner{% endif %}">
+                    {{ "{:,}".format(channel_a.subscriber_count) }}
+                </div>
+                <div class="compare-metric-label">Subscribers</div>
+                <div class="compare-metric-value compare-metric-right {% if channel_b.subscriber_count > channel_a.subscriber_count %}compare-winner{% endif %}">
+                    {{ "{:,}".format(channel_b.subscriber_count) }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sentiment Bar Chart -->
+        {% if channel_a.sentiments or channel_b.sentiments %}
+        <div class="card card-body mb-8">
+            <h3 class="text-lg font-medium text-n-100 mb-4">Sentiment Comparison</h3>
+            <div class="chart-wrapper">
+                <canvas id="compareChart" height="250"></canvas>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Praises vs Complaints Side by Side -->
+        <div class="compare-signals-grid mb-8">
+            <!-- Channel A Signals -->
+            <div>
+                <h4 class="text-sm font-medium text-n-100 mb-3">{{ channel_a.channel.channel_title }}</h4>
+                <div class="signal-card mb-3" style="border-top: 3px solid var(--emerald);">
+                    <div class="signal-type signal-type-praise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span class="signal-type-label">Praises</span></div>
+                    <ul class="flex flex-col gap-2 mt-2 pl-4 text-sm text-n-300" style="list-style-type: disc;">
+                        {% for p in channel_a.top_praises %}<li>{{ p }}</li>{% endfor %}
+                        {% if not channel_a.top_praises %}<li class="text-n-500">No data yet</li>{% endif %}
+                    </ul>
+                </div>
+                <div class="signal-card" style="border-top: 3px solid var(--rose);">
+                    <div class="signal-type signal-type-criticism"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="signal-type-label">Complaints</span></div>
+                    <ul class="flex flex-col gap-2 mt-2 pl-4 text-sm text-n-300" style="list-style-type: disc;">
+                        {% for c in channel_a.top_complaints %}<li>{{ c }}</li>{% endfor %}
+                        {% if not channel_a.top_complaints %}<li class="text-n-500">No data yet</li>{% endif %}
+                    </ul>
+                </div>
+            </div>
+            <!-- Channel B Signals -->
+            <div>
+                <h4 class="text-sm font-medium text-n-100 mb-3">{{ channel_b.channel.channel_title }}</h4>
+                <div class="signal-card mb-3" style="border-top: 3px solid var(--emerald);">
+                    <div class="signal-type signal-type-praise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span class="signal-type-label">Praises</span></div>
+                    <ul class="flex flex-col gap-2 mt-2 pl-4 text-sm text-n-300" style="list-style-type: disc;">
+                        {% for p in channel_b.top_praises %}<li>{{ p }}</li>{% endfor %}
+                        {% if not channel_b.top_praises %}<li class="text-n-500">No data yet</li>{% endif %}
+                    </ul>
+                </div>
+                <div class="signal-card" style="border-top: 3px solid var(--rose);">
+                    <div class="signal-type signal-type-criticism"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="signal-type-label">Complaints</span></div>
+                    <ul class="flex flex-col gap-2 mt-2 pl-4 text-sm text-n-300" style="list-style-type: disc;">
+                        {% for c in channel_b.top_complaints %}<li>{{ c }}</li>{% endfor %}
+                        {% if not channel_b.top_complaints %}<li class="text-n-500">No data yet</li>{% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const chartEl = document.getElementById('compareChart');
+        if (chartEl && typeof Chart !== 'undefined') {
+            const aData = {{ channel_a.sentiments | tojson }};
+            const bData = {{ channel_b.sentiments | tojson }};
+            const maxLen = Math.max(aData.length, bData.length);
+            const labels = Array.from({length: maxLen}, (_, i) => `Video ${i + 1}`);
+            
+            new Chart(chartEl.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '{{ channel_a.channel.channel_title }}',
+                            data: aData,
+                            backgroundColor: 'rgba(45, 212, 191, 0.6)',
+                            borderColor: '#2dd4bf',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                        },
+                        {
+                            label: '{{ channel_b.channel.channel_title }}',
+                            data: bData,
+                            backgroundColor: 'rgba(14, 165, 233, 0.6)',
+                            borderColor: '#0ea5e9',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#a3a3a3', font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#171717',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            titleColor: '#f5f5f5',
+                            bodyColor: '#a3a3a3',
+                            padding: 12,
+                            cornerRadius: 8,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+                            ticks: { color: '#737373', font: { size: 11 } }
+                        },
+                        y: {
+                            min: 0, max: 10,
+                            grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+                            ticks: { color: '#737373', font: { size: 11 }, stepSize: 2 }
+                        }
+                    }
+                }
+            });
+        }
+    });
+    </script>
+
+    {% elif not channel_a and not channel_b and (handle_a or handle_b) %}
+    <div class="card card-body text-center py-16">
+        <h3 class="text-lg font-medium text-n-100 mb-2">Channel not found</h3>
+        <p class="text-sm text-n-400">Please select two valid tracked channels to compare.</p>
+    </div>
+    {% elif not handle_a and not handle_b %}
+    <div class="card card-body text-center py-16">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 48px; height: 48px; margin: 0 auto; color: var(--n-600);" class="mb-4"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <h3 class="text-lg font-medium text-n-100 mb-2">Select two channels to compare</h3>
+        <p class="text-sm text-n-400 max-w-md mx-auto">Choose two tracked channels above to see a side-by-side comparison of their sentiment, engagement, and audience feedback.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

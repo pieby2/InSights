@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h1 class="auth-title">Create an account</h1>
+        <p class="auth-subtitle">Start tracking audience sentiment today.</p>
+        
+        <form action="/api/auth/register" method="POST" class="auth-form">
+            <div class="form-group">
+                <label class="form-label" for="display_name">Name (optional)</label>
+                <input type="text" id="display_name" name="display_name" class="input input-sm">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="email">Email address</label>
+                <input type="email" id="email" name="email" class="input input-sm" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="input input-sm" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-lg mt-4">Sign Up</button>
+        </form>
+        
+        <div class="auth-footer">
+            Already have an account? <a href="/auth/sign-in">Sign in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

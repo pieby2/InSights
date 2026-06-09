@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-bg">
+        <div class="hero-fade-radial"></div>
+        <div class="hero-ring" style="width: 400px; height: 400px;"></div>
+        <div class="hero-ring" style="width: 600px; height: 600px; border-color: rgba(255,255,255,0.04);"></div>
+        <div class="hero-pulse"></div>
+        <div class="hero-glow"></div>
+        <div class="hero-fade-bottom"></div>
+    </div>
+    
+    <div class="hero-content animate-in text-center flex-col items-center">
+        <div class="badge badge-medium mb-4" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+            <span class="sentiment-dot sentiment-positive"></span>
+            v0.1 Platform Live
+        </div>
+        <h1 class="hero-title">Listen to your audience at scale.</h1>
+        <p class="hero-subtitle mt-8">
+            InSights tracks your YouTube channels, analyzes thousands of comments on new uploads, and alerts you to sentiment drops, feature requests, and criticism before they escalate.
+        </p>
+        
+        <div class="hero-actions mt-8">
+            <a href="/auth/sign-up" class="btn btn-primary btn-lg">Start Tracking</a>
+            <a href="/browse" class="btn btn-secondary btn-lg">Browse Public Data</a>
+        </div>
+        
+        <div class="hero-channels mt-16 animate-in animate-in-delay-2">
+            <span class="hero-channels-label">Analyzing comments across</span>
+            <div class="hero-avatars justify-center">
+                <div class="hero-avatar" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width: 20px; height: 20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="hero-avatar" style="background: linear-gradient(135deg, #ec4899, #f43f5e); display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width: 20px; height: 20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="hero-avatar" style="background: linear-gradient(135deg, #14b8a6, #06b6d4); display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width: 20px; height: 20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="hero-avatar" style="background: linear-gradient(135deg, #f59e0b, #f97316); display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" style="width: 20px; height: 20px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container max-w-container" style="padding-bottom: 120px;">
+    
+    <!-- Features -->
+    <section class="mt-16">
+        <div class="section-tag">
+            <div class="section-tag-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <span class="section-tag-label">Features</span>
+        </div>
+        <h2 class="section-title mb-8">Everything you need to understand your viewers.</h2>
+        
+        <div class="grid-3">
+            <div class="card card-body">
+                <div class="signal-type signal-type-praise mb-4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h3 class="text-lg font-medium text-n-100 mb-2">Topic Clustering</h3>
+                <p class="text-sm text-n-400">We automatically group thousands of comments into distinct conversational themes and assign sentiment scores.</p>
+            </div>
+            <div class="card card-body">
+                <div class="signal-type signal-type-criticism mb-4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <h3 class="text-lg font-medium text-n-100 mb-2">Creator Sentiment</h3>
+                <p class="text-sm text-n-400">Separate how people feel about the video topic from how they feel about you as a creator.</p>
+            </div>
+            <div class="card card-body">
+                <div class="signal-type signal-type-request mb-4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </div>
+                <h3 class="text-lg font-medium text-n-100 mb-2">Custom Alerts</h3>
+                <p class="text-sm text-n-400">Configure rules to get notified when sentiment drops below a threshold or feature requests spike.</p>
+            </div>
+        </div>
+    </section>
+    
+</div>
+{% endblock %}

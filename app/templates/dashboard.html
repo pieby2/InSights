@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container max-w-container" style="padding-bottom: 80px;">
+    
+    <div class="flex items-center justify-between mb-8 mt-8">
+        <div>
+            <h1 class="section-title">Dashboard</h1>
+            <p class="section-subtitle">Welcome back, {{ user.display_name or user.email }}</p>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="stats-grid mb-8 animate-in">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(45, 212, 191, 0.12);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--p-400)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="stat-card-body">
+                <span class="stat-card-label">Channels Tracked</span>
+                <span class="stat-card-value" data-count="{{ stats.total_channels }}">{{ stats.total_channels }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(14, 165, 233, 0.12);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            </div>
+            <div class="stat-card-body">
+                <span class="stat-card-label">Videos Analyzed</span>
+                <span class="stat-card-value" data-count="{{ stats.total_videos_analyzed }}">{{ stats.total_videos_analyzed }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(16, 185, 129, 0.12);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="stat-card-body">
+                <span class="stat-card-label">Avg Sentiment</span>
+                <span class="stat-card-value {% if stats.avg_sentiment >= 7 %}text-emerald{% elif stats.avg_sentiment >= 4 %}text-amber{% else %}text-rose{% endif %}">{{ stats.avg_sentiment }}<span class="stat-card-unit"> / 10</span></span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(249, 115, 22, 0.12);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div class="stat-card-body">
+                <span class="stat-card-label">Unread Alerts</span>
+                <span class="stat-card-value">{{ stats.unread_count }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-grid">
+        
+        <!-- Sidebar -->
+        <div class="dashboard-sidebar">
+            
+            <!-- Add Channel -->
+            <div class="card card-body-sm">
+                <h3 class="text-sm font-medium text-n-100 mb-4">Track a Channel</h3>
+                <form action="/api/channels/track" method="POST" class="form-group">
+                    <input type="text" name="channel_input" class="input input-sm" placeholder="Channel URL, @handle, or ID" required>
+                    <button type="submit" class="btn btn-primary btn-sm mt-2 w-full">Start Tracking</button>
+                </form>
+                <div class="ai-disclaimer mt-4 text-center">
+                    Uses 1 API quota unit per check.
+                </div>
+            </div>
+            
+            <!-- Notifications -->
+            <div class="mt-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-medium text-n-100">Recent Alerts</h3>
+                </div>
+                
+                <div class="flex flex-col gap-4">
+                    {% if notifications %}
+                        {% for n in notifications %}
+                            <div class="notification-item {% if not n.is_read %}unread{% endif %}" data-id="{{ n.id }}">
+                                <div class="notification-icon {{ n.signal_type }}">
+                                    {% if n.signal_type == 'criticism' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    {% elif n.signal_type == 'request' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    {% elif n.signal_type == 'praise' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                    {% else %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                    {% endif %}
+                                </div>
+                                <div class="notification-body">
+                                    <div class="notification-title">{{ n.title }}</div>
+                                    <div class="notification-message">{{ n.message }}</div>
+                                    <div class="notification-time">{{ n.created_at.strftime('%b %d, %H:%M') }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-sm text-n-500">No recent alerts.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Main Content -->
+        <div class="dashboard-main">
+            <h3 class="text-lg font-medium text-n-100">Your Tracked Channels</h3>
+            
+            {% if channels %}
+                <div class="grid-3">
+                    {% for c in channels %}
+                        <div class="channel-card relative">
+                            <div class="channel-card-thumb">
+                                <img src="{{ c.thumbnail_url }}" alt="{{ c.channel_title }}">
+                                <div class="channel-card-thumb-overlay">
+                                    <a href="/channel/{{ c.channel_handle }}" class="btn btn-primary btn-sm">View Analysis</a>
+                                </div>
+                            </div>
+                            <div class="channel-card-body">
+                                <div class="channel-card-header">
+                                    <div class="channel-card-info">
+                                        <img src="{{ c.thumbnail_url }}" class="channel-card-avatar" alt="">
+                                        <span class="channel-card-name">{{ c.channel_title }}</span>
+                                    </div>
+                                    <span class="channel-card-subs">{{ "{:,}".format(c.subscriber_count) }} subs</span>
+                                </div>
+                                
+                                <div class="flex items-center justify-between mt-auto pt-4 border-t" style="border-color: var(--border-subtle);">
+                                    <a href="/channel/{{ c.channel_handle }}" class="text-xs text-p-400 hover:text-p-300">View Details</a>
+                                    <button class="btn btn-ghost btn-sm text-xs delete-channel-btn" data-id="{{ c.id }}">Untrack</button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card card-body text-center py-16">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-12 h-12 mx-auto text-n-600 mb-4" style="width: 48px; height: 48px;"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <h3 class="text-lg font-medium text-n-100 mb-2">No channels tracked yet</h3>
+                    <p class="text-sm text-n-400 max-w-md mx-auto">Add a YouTube channel URL or handle in the sidebar to start tracking sentiment and top comments automatically.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

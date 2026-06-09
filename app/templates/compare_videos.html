@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Multi-Video Comparison — Insights{% endblock %}
+
+{% block content %}
+<div class="container max-w-container" style="padding-bottom: 80px;">
+    
+    <div class="mb-8 mt-8 flex items-center justify-between">
+        <div>
+            <h1 class="section-title">Video Comparison</h1>
+            <p class="section-subtitle">Aggregated insights across {{ total_requested }} selected videos</p>
+        </div>
+        <a href="javascript:history.back()" class="btn btn-outline btn-sm">← Back</a>
+    </div>
+
+    {% if analyzing_count > 0 %}
+    <div class="card card-body mb-8" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3);">
+        <div class="flex items-center gap-3">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" style="width: 24px; height: 24px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+                <h3 class="text-sm font-medium text-amber">Analysis in Progress</h3>
+                <p class="text-xs text-amber opacity-80">{{ analyzing_count }} video(s) are currently being analyzed in the background. Refresh this page in a few moments to see their data.</p>
+            </div>
+            <button onclick="window.location.reload()" class="btn btn-primary btn-sm ml-auto" style="background: var(--amber); color: #000; border: none;">Refresh Page</button>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if videos %}
+    <!-- Summary Stats -->
+    <div class="stats-grid mb-8 animate-in">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(16, 185, 129, 0.12);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="stat-card-body">
+                <span class="stat-card-label">Avg Sentiment</span>
+                <span class="stat-card-value {% if stats.avg_sentiment >= 7 %}text-emerald{% elif stats.avg_sentiment >= 4 %}text-amber{% else %}text-rose{% endif %}">{{ stats.avg_sentiment }}<span class="stat-card-unit"> / 10</span></span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(14, 165, 233, 0.12);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="stat-card-body">
+                <span class="stat-card-label">Total Comments Analyzed</span>
+                <span class="stat-card-value">{{ "{:,}".format(stats.total_comments) }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(45, 212, 191, 0.12);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--p-400)" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            </div>
+            <div class="stat-card-body">
+                <span class="stat-card-label">Videos Completed</span>
+                <span class="stat-card-value">{{ videos|length }}<span class="stat-card-unit"> / {{ total_requested }}</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sentiment Bar Chart -->
+    <div class="card card-body mb-8 animate-in animate-in-delay-1">
+        <h3 class="text-lg font-medium text-n-100 mb-4">Overall Sentiment Comparison</h3>
+        <div class="chart-wrapper">
+            <canvas id="multiVideoChart" height="300"></canvas>
+        </div>
+    </div>
+
+    <!-- Video List -->
+    <h2 class="text-lg font-medium text-n-100 mb-4">Included Videos</h2>
+    <div class="grid-3 animate-in animate-in-delay-2">
+        {% for video in videos %}
+            <a href="/video/{{ video.video_id }}" class="channel-card hover:border-n-600 block">
+                <div class="channel-card-thumb">
+                    <img src="{{ video.thumbnail_url }}" alt="{{ video.title }}">
+                    <div class="absolute bottom-2 right-2 bg-n-950 px-2 py-1 rounded text-xs border border-n-800 text-n-300" style="position: absolute; bottom: 8px; right: 8px; background: var(--n-950); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; border: 1px solid var(--n-800); color: var(--n-300);">
+                        {{ video.insights[0].overall_sentiment if video.insights else 'N/A' }} / 10
+                    </div>
+                </div>
+                <div class="channel-card-body">
+                    <h3 class="channel-card-title">{{ video.title }}</h3>
+                    <div class="channel-card-footer">
+                        <span class="channel-card-time">{{ video.published_at.strftime('%b %d, %Y') if video.published_at else '' }}</span>
+                    </div>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const chartEl = document.getElementById('multiVideoChart');
+        if (chartEl && typeof Chart !== 'undefined') {
+            const chartData = {{ chart_data | tojson }};
+            
+            // Function to get color based on sentiment score
+            const getColors = (data) => {
+                const bgColors = [];
+                const borderColors = [];
+                
+                data.forEach(score => {
+                    if (score >= 7) {
+                        bgColors.push('rgba(16, 185, 129, 0.6)'); // emerald
+                        borderColors.push('#10b981');
+                    } else if (score >= 4) {
+                        bgColors.push('rgba(245, 158, 11, 0.6)'); // amber
+                        borderColors.push('#f59e0b');
+                    } else {
+                        bgColors.push('rgba(225, 29, 72, 0.6)'); // rose
+                        borderColors.push('#e11d48');
+                    }
+                });
+                
+                return { bgColors, borderColors };
+            };
+            
+            const colors = getColors(chartData.sentiments);
+            
+            new Chart(chartEl.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [
+                        {
+                            label: 'Overall Sentiment',
+                            data: chartData.sentiments,
+                            backgroundColor: colors.bgColors,
+                            borderColor: colors.borderColors,
+                            borderWidth: 1,
+                            borderRadius: 4,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#171717',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            titleColor: '#f5f5f5',
+                            bodyColor: '#a3a3a3',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Sentiment: ${context.raw} / 10`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+                            ticks: { 
+                                color: '#737373', 
+                                font: { size: 11 },
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        },
+                        y: {
+                            min: 0, max: 10,
+                            grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+                            ticks: { color: '#737373', font: { size: 11 }, stepSize: 2 }
+                        }
+                    }
+                }
+            });
+        }
+    });
+    </script>
+    
+    {% elif analyzing_count == 0 %}
+    <div class="card card-body text-center py-16">
+        <h3 class="text-lg font-medium text-n-100 mb-2">No video data available</h3>
+        <p class="text-sm text-n-400">There was an issue processing your request or the videos were not found.</p>
+        <a href="javascript:history.back()" class="btn btn-outline btn-sm mt-4">Go Back</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

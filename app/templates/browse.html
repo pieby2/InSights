@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container max-w-container" style="padding-bottom: 80px;">
+    
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 mt-8">
+        <div>
+            <h1 class="section-title">Browse Public Data</h1>
+            <p class="section-subtitle">Explore sentiment and analysis across YouTube niches.</p>
+        </div>
+        
+        <form action="/browse" method="GET" class="flex items-center gap-2">
+            <input type="text" name="q" value="{{ search_query or '' }}" class="input input-sm w-64" placeholder="Search channels...">
+            {% if active_niche %}<input type="hidden" name="niche" value="{{ active_niche }}">{% endif %}
+            <button type="submit" class="btn btn-outline btn-sm">Search</button>
+        </form>
+    </div>
+    
+    <!-- Niches -->
+    <div class="pill-group mb-8">
+        <a href="/browse" class="pill {% if not active_niche %}pill-active{% endif %}">All Niches</a>
+        {% for n in niches %}
+            <a href="/browse/{{ n.id }}" class="pill {% if active_niche == n.id %}pill-active{% endif %}">{{ n.label }}</a>
+        {% endfor %}
+    </div>
+    
+    <!-- Channels Grid -->
+    <div class="grid-3">
+        {% for item in channels_data %}
+            <div class="channel-card relative">
+                <div class="channel-card-thumb">
+                    <img src="{{ item.channel.thumbnail_url }}" alt="{{ item.channel.channel_title }}">
+                    <div class="channel-card-thumb-overlay">
+                        <a href="/channel/{{ item.channel.channel_handle }}" class="btn btn-primary btn-sm">View Analysis</a>
+                    </div>
+                </div>
+                <div class="channel-card-body">
+                    <div class="channel-card-header">
+                        <div class="channel-card-info">
+                            <img src="{{ item.channel.thumbnail_url }}" class="channel-card-avatar" alt="">
+                            <span class="channel-card-name">{{ item.channel.channel_title }}</span>
+                        </div>
+                        <span class="channel-card-subs">{{ "{:,}".format(item.channel.subscriber_count) }} subs</span>
+                    </div>
+                    
+                    {% if item.insight %}
+                    <div class="mt-2 p-3 bg-n-900 border border-n-800 rounded-lg">
+                        <div class="text-xs text-n-400 mb-1">Latest Video: <span class="text-n-300 truncate inline-block align-bottom" style="max-width: 150px;">{{ item.latest_video.title }}</span></div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="sentiment-dot {% if item.insight.overall_sentiment >= 7 %}sentiment-positive{% elif item.insight.overall_sentiment >= 4 %}sentiment-mixed{% else %}sentiment-negative{% endif %}"></span>
+                                <span class="text-sm font-medium text-n-100">{{ item.insight.overall_sentiment }}/10</span>
+                            </div>
+                            <a href="/video/{{ item.latest_video.video_id }}" class="text-xs text-p-400 hover:text-p-300">Read Summary &rarr;</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="mt-2 p-3 bg-n-900 border border-n-800 rounded-lg flex items-center justify-center text-n-500 text-xs h-16">
+                        No analysis available yet
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+        
+        {% if not channels_data %}
+            <div class="col-span-full card card-body text-center py-16 text-n-400">
+                No channels found for this criteria.
+            </div>
+        {% endif %}
+    </div>
+    
+</div>
+{% endblock %}
